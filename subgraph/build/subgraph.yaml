@@ -1,0 +1,57 @@
+specVersion: 0.0.5
+schema:
+  file: schema.graphql
+dataSources:
+  - kind: ethereum
+    name: PredictionMarketFactory
+    network: sepolia
+    source:
+      address: "0xdf2654197837e8091de28f1728feb71467101404"
+      abi: PredictionMarketFactory
+      startBlock: 10869541
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Market
+        - ProtocolStats
+      abis:
+        - name: PredictionMarketFactory
+          file: PredictionMarketFactory/PredictionMarketFactory.json
+        - name: PredictionMarket
+          file: PredictionMarketFactory/PredictionMarket.json
+      eventHandlers:
+        - event: MarketCreated(indexed uint256,indexed address,bytes32,string,string)
+          handler: handleMarketCreated
+      file: PredictionMarketFactory/PredictionMarketFactory.wasm
+templates:
+  - kind: ethereum/contract
+    name: PredictionMarket
+    network: sepolia
+    source:
+      abi: PredictionMarket
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Market
+        - Trade
+        - LiquidityPosition
+        - Resolution
+      abis:
+        - name: PredictionMarket
+          file: PredictionMarket/PredictionMarket.json
+      eventHandlers:
+        - event: OutcomeBought(indexed address,uint8,uint256,uint256)
+          handler: handleOutcomeBought
+        - event: OutcomeSold(indexed address,uint8,uint256,uint256)
+          handler: handleOutcomeSold
+        - event: LiquidityAdded(indexed address,uint256,uint256)
+          handler: handleLiquidityAdded
+        - event: LiquidityRemoved(indexed address,uint256,uint256)
+          handler: handleLiquidityRemoved
+        - event: MarketResolved(uint8)
+          handler: handleMarketResolved
+      file: PredictionMarketFactory/PredictionMarketFactory.wasm
